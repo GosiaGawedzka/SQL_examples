@@ -62,4 +62,12 @@ GROUP BY Visits.customer_id;
 
 "9. Write a solution to find all dates' id with higher temperatures compared to its previous calendar dates (yesterday)."
 
+SELECT today.id
+FROM Weather AS today
+JOIN Weather AS yesterday
+  ON DATEDIFF(today.recordDate, yesterday.recordDate) = 1
+WHERE today.temperature > yesterday.temperature;
+
+"10. The resulting table should have the machine_id along with the average time as processing_time, which should be rounded to 3 decimal places."
+
 
