@@ -93,6 +93,55 @@ ON e.empId = b.empId
 WHERE b.bonus < 1000 OR b.bonus IS NULL;
 
 
-"12. "
+"12. Write a solution to find the number of times each student attended each exam.
+Return the result table ordered by student_id and subject_name."
+
+SELECT
+    s.student_id,
+    s.student_name,
+    sub.subject_name,
+    COUNT(e.subject_name) AS attended_exams
+FROM Students AS s
+CROSS JOIN Subjects AS sub
+LEFT JOIN Examinations AS e
+    ON e.student_id = s.student_id
+   AND e.subject_name = sub.subject_name
+GROUP BY
+    s.student_id,
+    s.student_name,
+    sub.subject_name
+ORDER BY
+    s.student_id,
+    sub.subject_name;
+
+"13. Write a solution to find managers with at least five direct reports."
+
+SELECT e.name
+FROM Employee AS e
+JOIN (
+    SELECT managerId
+    FROM Employee
+    WHERE managerId IS NOT NULL
+    GROUP BY managerId
+    HAVING COUNT(*) >= 5
+) AS m
+    ON e.id = m.managerId;
+
+
+"14. Write a solution to find the confirmation rate of each user."
+
+SELECT
+    s.user_id,
+    ROUND(
+        COALESCE(SUM(c.action = 'confirmed') / COUNT(c.user_id), 0),
+        2
+    ) AS confirmation_rate
+FROM Signups AS s
+LEFT JOIN Confirmations AS c
+    ON s.user_id = c.user_id
+GROUP BY s.user_id;
+
+"15. Write a solution to report the movies with an odd-numbered ID and a description that is not boring.
+Return the result table ordered by rating in descending order. "
 
 
