@@ -70,4 +70,29 @@ WHERE today.temperature > yesterday.temperature;
 
 "10. The resulting table should have the machine_id along with the average time as processing_time, which should be rounded to 3 decimal places."
 
+SELECT
+    start_activity.machine_id,
+    ROUND(AVG(end_activity.timestamp - start_activity.timestamp), 3) AS processing_time
+FROM Activity AS start_activity
+JOIN Activity AS end_activity
+    ON start_activity.machine_id = end_activity.machine_id
+   AND start_activity.process_id = end_activity.process_id
+WHERE start_activity.activity_type = 'start'
+  AND end_activity.activity_type = 'end'
+GROUP BY start_activity.machine_id;
+
+
+"11. Write a solution to report the name and bonus amount of each employee who satisfies either of the following:
+The employee has a bonus less than 1000.
+The employee did not get any bonus."
+
+SELECT e.name, b.bonus
+FROM Employee as e
+LEFT JOIN Bonus as b
+ON e.empId = b.empId
+WHERE b.bonus < 1000 OR b.bonus IS NULL;
+
+
+"12. "
+
 
