@@ -144,4 +144,83 @@ GROUP BY s.user_id;
 "15. Write a solution to report the movies with an odd-numbered ID and a description that is not boring.
 Return the result table ordered by rating in descending order. "
 
+SELECT *
+FROM Cinema
+WHERE NOT description = "boring" AND id % 2 = 1
+ORDER BY rating DESC;
+
+
+"16. Write a solution to find the average selling price for each product. average_price should be rounded to 2 decimal places. 
+If a product does not have any sold units, its average selling price is assumed to be 0."
+
+SELECT 
+    p.product_id,
+    ROUND(
+        COALESCE(SUM(p.price * u.units) / SUM(u.units), 0),
+         2
+        ) AS average_price
+FROM Prices as p
+LEFT JOIN UnitsSold as u 
+    ON p.product_id = u.product_id 
+    AND u.purchase_date BETWEEN p.start_date AND p.end_date
+GROUP BY product_id;
+
+
+"17. Write an SQL query that reports the average experience years of all the employees for each project, rounded to 2 digits."
+
+SELECT
+    p.project_id,
+    ROUND(AVG(e.experience_years), 2) AS average_years
+FROM Project AS p
+JOIN Employee AS e
+    ON p.employee_id = e.employee_id
+GROUP BY p.project_id;
+
+
+"18. Write a solution to find the percentage of the users registered in each contest rounded to two decimals.
+Return the result table ordered by percentage in descending order. In case of a tie, order it by contest_id in ascending order."
+
+SELECT
+    r.contest_id,
+    ROUND(
+        COUNT(DISTINCT r.user_id) * 100.0 /
+        (SELECT COUNT(*) FROM Users),
+        2
+    ) AS percentage
+FROM Register AS r
+GROUP BY r.contest_id
+ORDER BY percentage DESC, r.contest_id ASC;
+
+
+"19. We define query quality as: 
+
+The average of the ratio between query rating and its position.
+We also define poor query percentage as:
+The percentage of all queries with rating less than 3.
+Write a solution to find each query_name, the quality and poor_query_percentage.
+Both quality and poor_query_percentage should be rounded to 2 decimal places."
+
+SELECT
+    query_name,
+    ROUND(AVG(rating / position), 2) AS quality,
+    ROUND(AVG(rating < 3) * 100, 2) AS poor_query_percentage
+FROM Queries
+GROUP BY query_name;
+
+
+
+"20. Write an SQL query to find for each month and country, the number of transactions and their total amount, the number of approved transactions and their total amount.
+Return the result table in any order."
+
+SELECT
+    DATE_FORMAT(trans_date, '%Y-%m') AS month,
+    country,
+    COUNT(*) AS trans_count,
+    SUM(state = 'approved') AS approved_count,
+    SUM(amount) AS trans_total_amount,
+    SUM(CASE WHEN state = 'approved' THEN amount ELSE 0 END) AS approved_total_amount
+FROM Transactions
+GROUP BY DATE_FORMAT(trans_date, '%Y-%m'), country;
+
+
 
