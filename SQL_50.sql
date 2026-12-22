@@ -222,5 +222,45 @@ SELECT
 FROM Transactions
 GROUP BY DATE_FORMAT(trans_date, '%Y-%m'), country;
 
+"21. Write a solution to find the percentage of immediate orders in the first orders of all customers, rounded to 2 decimal places."
+
+WITH FirstOrders AS (
+    SELECT customer_id, MIN(order_date) AS first_order_date
+    FROM Delivery
+    GROUP BY customer_id
+)
+SELECT ROUND(
+           100.0 * AVG(d.order_date = d.customer_pref_delivery_date),
+           2
+       ) AS immediate_percentage
+FROM Delivery AS d
+JOIN FirstOrders AS f
+  ON d.customer_id = f.customer_id
+ AND d.order_date = f.first_order_date;
+
+
+"22. Write a solution to report the fraction of players that logged in again on the day after the day they first logged in, rounded to 2 decimal places. 
+In other words, you need to determine the number of players who logged in on the day immediately following their initial login, and divide it by the number of total players."
+
+"initial login dataset "
+
+WITH FirstLogin AS (
+    SELECT player_id, MIN(event_date) as first_login_date
+    FROM Activity
+    GROUP BY player_id
+)
+
+"Login on a next day after initial login"
+
+SELECT ROUND(
+    COUNT(DISTINCT a.player_id) /
+    (SELECT COUNT(DISTINCT player_id) FROM Activity), 
+    2
+ ) AS fraction
+FROM Activity AS a
+JOIN FirstLogin AS f
+  ON a.player_id = f.player_id
+ AND a.event_date = f.first_login_date + INTERVAL 1 DAY;
+
 
 
