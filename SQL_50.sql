@@ -262,5 +262,15 @@ JOIN FirstLogin AS f
   ON a.player_id = f.player_id
  AND a.event_date = f.first_login_date + INTERVAL 1 DAY;
 
+"23. Write a solution to calculate the number of unique subjects each teacher teaches in the university."
+
+SELECT 
+  teacher_id,
+  COUNT(DISTINCT(subject_id)) AS cnt
+FROM Teacher
+GROUP BY teacher_id;
+
+
+
 
 
