@@ -319,6 +319,34 @@ FROM Followers
 GROUP BY user_id
 ORDER BY user_id ASC;
 
+"28. A single number is a number that appeared only once in the MyNumbers table.
+Find the largest single number. If there is no single number, report null."
+
+SELECT MAX(num) AS num
+FROM (
+    SELECT num 
+    FROM MyNumbers
+    GROUP BY num
+    HAVING COUNT(*) = 1
+) AS single_numbers;
+
+"29. Write a solution to report the customer ids from the Customer table that bought all the products in the Product table."
+
+SELECT customer_id
+FROM Customer
+GROUP BY customer_id
+HAVING COUNT(DISTINCT product_key) = (
+    SELECT COUNT(*)
+    FROM Product
+);
+
+
+
+
+
+
+
+
 
 
 
