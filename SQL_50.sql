@@ -270,6 +270,61 @@ SELECT
 FROM Teacher
 GROUP BY teacher_id;
 
+"24. Write a solution to find the daily active user count for a period of 30 days ending 2019-07-27 inclusively.
+ A user was active on someday if they made at least one activity on that day."
+
+ SELECT
+    activity_date AS day,
+    COUNT(DISTINCT user_id) AS active_users
+FROM Activity
+WHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27'
+GROUP BY activity_date;
+
+"25. Write a solution to find all sales that occurred in the first year each product was sold.
+For each product_id, identify the earliest year it appears in the Sales table.
+Return all sales entries for that product in that year.
+Return a table with the following columns: product_id, first_year, quantity, and price.
+Return the result in any order."
+
+WITH Firstyear AS (
+    SELECT product_id, MIN(year) as first_year
+    FROM Sales
+    GROUP BY product_id
+)
+
+SELECT 
+    s.product_id,
+    f.first_year,
+    s.quantity,
+    s.price
+FROM Sales as s
+JOIN Firstyear as f
+ON s.product_id = f.product_id AND s.year = f.first_year;
+
+"26. Write a solution to find all the classes that have at least five students.
+Return the result table in any order."
+
+SELECT class
+FROM Courses
+GROUP BY class
+HAVING COUNT(student) >= 5;
+
+"27. Write a solution that will, for each user, return the number of followers.
+Return the result table ordered by user_id in ascending order."
+
+SELECT
+    user_id,
+    COUNT(follower_id) AS followers_count
+FROM Followers
+GROUP BY user_id
+ORDER BY user_id ASC;
+
+
+
+
+
+
+
 
 
 
