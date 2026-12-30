@@ -474,7 +474,39 @@ ORDER BY turn DESC
 LIMIT 1;
 
 
+"36. Write a solution to calculate the number of bank accounts for each salary category. The salary categories are:
+Low Salary: All the salaries strictly less than $20000.
+Average Salary: All the salaries in the inclusive range [$20000, $50000].
+High Salary: All the salaries strictly greater than $50000.
+The result table must contain all three categories. If there are no accounts in a category, return 0."
 
+
+WITH category_count AS (
+    SELECT
+        account_id,
+        CASE
+            WHEN income < 20000 THEN 'Low Salary'
+            WHEN income <= 50000 THEN 'Average Salary'
+            ELSE 'High Salary'
+        END AS category
+    FROM Accounts
+),
+categories AS (
+    SELECT 'Low Salary' AS category
+    UNION ALL SELECT 'Average Salary'
+    UNION ALL SELECT 'High Salary'
+),
+counts AS (
+    SELECT category, COUNT(account_id) AS accounts_count
+    FROM category_count
+    GROUP BY category
+)
+SELECT
+    c.category,
+    COALESCE(cnt.accounts_count, 0) AS accounts_count
+FROM categories AS c
+LEFT JOIN counts AS cnt
+    ON c.category = cnt.category;
 
 
 
