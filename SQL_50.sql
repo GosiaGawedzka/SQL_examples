@@ -460,6 +460,19 @@ FROM (SELECT DISTINCT product_id FROM Products) AS p;
 Write a solution to find the person_name of the last person that can fit on the bus without exceeding the weight limit. The test cases are generated such that the first person does not exceed the weight limit.
 Note that only one person can board the bus at any given turn."
 
+WITH RunningWeights AS (
+    SELECT
+        person_name,
+        turn,
+        SUM(weight) OVER (ORDER BY turn) AS total_weight
+    FROM Queue
+)
+SELECT person_name
+FROM RunningWeights
+WHERE total_weight <= 1000
+ORDER BY turn DESC
+LIMIT 1;
+
 
 
 
