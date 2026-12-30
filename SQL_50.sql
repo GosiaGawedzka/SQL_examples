@@ -340,6 +340,131 @@ HAVING COUNT(DISTINCT product_key) = (
     FROM Product
 );
 
+"30. Write a solution to report the ids and the names of all managers, the number of employees who report directly to them, and the average age of the reports rounded to the nearest integer.
+Return the result table ordered by employee_id."
+
+SELECT 
+    e.employee_id,
+    e.name,
+    COUNT(e.employee_id) reports_count,
+    ROUND(AVG(m.age),0) AS average_age
+FROM Employees as e
+RIGHT JOIN Employees as m
+ON e.employee_id = m.reports_to
+WHERE e.employee_id  IS NOT NULL
+GROUP BY e.employee_id
+ORDER BY e.employee_id;
+
+"31. Employees can belong to multiple departments. When the employee joins other departments, they need to decide which department is their primary department. Note that when an employee belongs to only one department, their primary column is 'N'.
+Write a solution to report all the employees with their primary department. For employees who belong to one department, report their only department."
+
+WITH Primarydep AS (
+    SELECT 
+        employee_id,
+        COUNT(employee_id) AS Count_Dep
+    FROM Employee
+    GROUP BY employee_id
+)
+
+SELECT 
+    DISTINCT e.employee_id,
+    e.department_id
+FROM Employee as e
+JOIN Primarydep as p
+ON e.employee_id = p.employee_id
+WHERE e.primary_flag = "Y" OR p.Count_Dep = 1;
+
+"32. Report for every three line segments whether they can form a triangle."
+
+SELECT
+    x,
+    y,
+    z,
+    CASE
+        WHEN x + y > z
+         AND x + z > y
+         AND y + z > x
+        THEN 'Yes'
+        ELSE 'No'
+    END AS triangle
+FROM Triangle;
+
+
+"33. Find all numbers that appear at least three times consecutively."
+
+SELECT DISTINCT l1.Num AS ConsecutiveNums
+FROM Logs AS l1
+JOIN Logs AS l2
+  ON l2.Id = l1.Id + 1
+ AND l2.Num = l1.Num
+JOIN Logs AS l3
+  ON l3.Id = l1.Id + 2
+ AND l3.Num = l1.Num;
+
+"OR ANOTHER SOLUTION USING LAG FUNCTION"
+
+ WITH Compared AS (
+    SELECT
+        Id,
+        Num,
+        LAG(Id, 1) OVER (ORDER BY Id) AS prev_id,
+        LAG(Id, 2) OVER (ORDER BY Id) AS prev2_id,
+        LAG(Num, 1) OVER (ORDER BY Id) AS prev_num,
+        LAG(Num, 2) OVER (ORDER BY Id) AS prev2_num
+    FROM Logs
+)
+SELECT DISTINCT Num AS ConsecutiveNums
+FROM Compared
+WHERE Num = prev_num
+  AND Num = prev2_num
+  AND Id = prev_id + 1
+  AND prev_id = prev2_id + 1;
+
+"34. Write a solution to find the prices of all products on the date 2019-08-16."
+
+SELECT product_id, new_price AS price
+FROM Products
+WHERE (product_id, change_date) IN (
+    SELECT product_id, MAX(change_date)
+    FROM Products
+    WHERE change_date <= '2019-08-16'
+    GROUP BY product_id
+)
+
+UNION
+
+SELECT product_id, 10 AS price
+FROM Products
+GROUP BY product_id
+HAVING MIN(change_date) > '2019-08-16';
+
+"ANOTHER SOLUTION VERSION"
+
+SELECT
+    p.product_id,
+    COALESCE(
+        (
+            SELECT p2.new_price
+            FROM Products AS p2
+            WHERE p2.product_id = p.product_id
+              AND p2.change_date <= '2019-08-16'
+            ORDER BY p2.change_date DESC
+            LIMIT 1
+        ),
+        10
+    ) AS price
+FROM (SELECT DISTINCT product_id FROM Products) AS p;
+
+
+"35. There is a queue of people waiting to board a bus. However, the bus has a weight limit of 1000 kilograms, so there may be some people who cannot board.
+Write a solution to find the person_name of the last person that can fit on the bus without exceeding the weight limit. The test cases are generated such that the first person does not exceed the weight limit.
+Note that only one person can board the bus at any given turn."
+
+
+
+
+
+
 
 
 
